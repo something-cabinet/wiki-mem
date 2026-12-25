@@ -40,9 +40,9 @@ state: |-
   ```json
   {
     "mcpServers": {
-      "wm-engine": {
+      "wm": {
         "command": "wm-cli",
-        "args": ["serve"]
+        "args": ["mcp"]
       }
     }
   }
@@ -52,11 +52,13 @@ state: |-
   ```json
   {
     "$schema": "https://opencode.ai/config.json",
+    "instructions": ["./OPENCODE.md"],
     "mcp": {
-      "wm-engine": {
-        "type": "local",
-        "command": ["wm-cli", "serve"],
-        "enabled": true
+      "servers": {
+        "wm": {
+          "type": "local",
+          "command": ["wm-cli", "mcp"]
+        }
       }
     }
   }
@@ -64,9 +66,9 @@ state: |-
 
   **Codex (`.codex/config.toml`):**
   ```toml
-  [mcp_servers.wm-engine]
+  [mcp_servers.wm]
   command = "wm-cli"
-  args = ["serve"]
+  args = ["mcp"]
   ```
 
   ### Skill File Locations

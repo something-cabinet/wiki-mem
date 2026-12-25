@@ -106,7 +106,26 @@ fn test_setup_all_and_agents_sync() {
     let opencode = std::fs::read_to_string(root.join("opencode.json")).unwrap();
     let parsed: serde_json::Value =
         serde_json::from_str(&opencode).expect("opencode.json should be valid JSON");
-    assert!(parsed.pointer("/mcp/wm").is_some(), "opencode.json should have mcp.wm");
+    let wm = parsed
+        .pointer("/mcp/servers/wm")
+        .expect("opencode.json should have mcp.servers.wm");
+    assert_eq!(wm["type"], "local", "wm server should be local");
+    assert_eq!(
+        wm["command"]
+            .as_array()
+            .and_then(|v| v.first())
+            .and_then(|v| v.as_str()),
+        Some("wm-cli"),
+        "wm server command should start with wm-cli"
+    );
+    assert!(
+        wm.get("enabled").is_none(),
+        "V2 config must not emit enabled"
+    );
+    assert!(
+        parsed.pointer("/mcp/wm").is_none(),
+        "opencode.json must not emit legacy mcp.wm"
+    );
     let codex = std::fs::read_to_string(root.join(".codex/config.toml")).unwrap();
     assert!(codex.contains("[mcp_servers.wm]"), "codex config should have mcp_servers.wm");
 
@@ -217,6 +236,41 @@ fn test_health_fix_stubs_and_deletes() {
     assert_contains!(stub, "Task stub");
     assert!(!wiki_dir.join("tasks/orphan-me.md").exists(), "orphan must be deleted");
     assert_contains!(std::fs::read_to_string(wiki_dir.join("tasks/has-body.md")).unwrap(), "Real content.");
+}
+
+#[test]
+fn test_setup_opencode_merges_existing_v2_config_without_legacy_key() {
+    let (_dir, root) = setup_test_project();
+    std::fs::write(
+        root.join("opencode.json"),
+        r#"{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "wm": { "command": ["wm-cli", "mcp"], "enabled": true, "type": "local" },
+    "servers": {
+      "other": { "type": "local", "command": ["other", "mcp"] }
+    }
+  }
+}"#,
+    )
+    .unwrap();
+    let res = run_cli(&root, &["setup", "opencode"]);
+    assert_success!(res);
+    let opencode = std::fs::read_to_string(root.join("opencode.json")).unwrap();
+    let parsed: serde_json::Value =
+        serde_json::from_str(&opencode).expect("opencode.json should be valid JSON");
+    assert!(
+        parsed.pointer("/mcp/servers/other").is_some(),
+        "existing V2 servers must be preserved"
+    );
+    assert!(
+        parsed.pointer("/mcp/servers/wm/command").is_some(),
+        "wm server must be written under mcp.servers"
+    );
+    assert!(
+        parsed.pointer("/mcp/wm").is_none(),
+        "legacy mcp.wm key must be removed"
+    );
 }
 
 #[test]

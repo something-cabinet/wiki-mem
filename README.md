@@ -78,7 +78,7 @@ The Claude / Cursor / Kiro / Antigravity entry looks like this:
 }
 ```
 
-OpenCode gets the same server nested under an `"mcp"` key with an array command, and Codex is written as TOML — let `setup` generate it rather than copying the block above.
+OpenCode V2 nests the same server under `mcp.servers` with an array command, and Codex is written as TOML — let `setup` generate it rather than copying the block above.
 
 Restart your agent, then just ask it: *"what's in flight?"*, *"how does auth work here?"*, *"start a spec for X"*.
 
