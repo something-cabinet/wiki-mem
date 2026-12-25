@@ -20,12 +20,25 @@ pub fn setup_platform_mcp(root: &Path, platform: &str) -> Result<(), anyhow::Err
 fn setup_opencode(root: &Path) -> Result<(), anyhow::Error> {
     let cfg = root.join("opencode.json");
     write_embedded_json_config(&cfg, "configs/opencode.json")?;
+    remove_legacy_opencode_mcp_key(&cfg)?;
     write_embedded_file(root, "shims/OPENCODE.md", "OPENCODE.md")?;
     sync_skills_to(&root.join(".opencode").join("skills"))?;
     println!(
         "  {} — OpenCode MCP config (+ skills synced to .opencode/skills/)",
         cfg.display()
     );
+    Ok(())
+}
+
+fn remove_legacy_opencode_mcp_key(cfg: &Path) -> Result<(), anyhow::Error> {
+    let mut parsed: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(cfg)?)?;
+    let Some(mcp) = parsed.get_mut("mcp").and_then(|v| v.as_object_mut()) else {
+        return Ok(());
+    };
+    if mcp.remove("wm").is_none() {
+        return Ok(());
+    }
+    std::fs::write(cfg, serde_json::to_string_pretty(&parsed)?)?;
     Ok(())
 }
 
@@ -133,7 +146,7 @@ fn patch_mcp_command(mut cfg: serde_json::Value) -> serde_json::Value {
 
 fn patch_array_form(cfg: &mut serde_json::Value, resolved: &str) -> bool {
     let Some(command) = cfg
-        .pointer_mut("/mcp/wm/command")
+        .pointer_mut("/mcp/servers/wm/command")
         .and_then(|v| v.as_array_mut())
     else {
         return false;

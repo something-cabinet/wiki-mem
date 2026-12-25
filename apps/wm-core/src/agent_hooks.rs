@@ -90,7 +90,7 @@ mod tests {
     fn opencode_hook_adds_instruction_ref() {
         let cfg = serde_json::json!({
             "instructions": ["./OPENCODE.md"],
-            "mcp": { "wm": { "command": ["wm-cli", "mcp"], "enabled": true } }
+            "mcp": { "servers": { "wm": { "command": ["wm-cli", "mcp"], "type": "local" } } }
         });
         let patched = opencode_with_hook(cfg, false);
         let instructions = patched["instructions"].as_array().unwrap();

@@ -4,13 +4,14 @@
     "./OPENCODE.md"
   ],
   "mcp": {
-    "wm": {
-      "command": [
-        "wm-cli",
-        "mcp"
-      ],
-      "enabled": true,
-      "type": "local"
+    "servers": {
+      "wm": {
+        "type": "local",
+        "command": [
+          "wm-cli",
+          "mcp"
+        ]
+      }
     }
   }
 }
